@@ -27,7 +27,8 @@ export default function KelolaDokterPage() {
     hari: 'Senin',
     jam_mulai: '',
     jam_selesai: '',
-    status: 'aktif'
+    status: 'aktif',
+    poli_id: '' 
   })
 
   const [formTambahDokter, setFormTambahDokter] = useState({
@@ -297,7 +298,7 @@ export default function KelolaDokterPage() {
                 >
                   <option value="">-- Pilih Poli --</option>
                   {poliList.map(p=>(
-                    <option key={p.id} value={p.id}>{p.name}</option>
+                    <option key={p.id} value={p.id}>{p.nama_poli}</option>
                   ))}
                 </select>
               </div>
@@ -342,8 +343,9 @@ export default function KelolaDokterPage() {
                   value={formDokter.poli_id}
                   onChange={(e)=>setFormDokter({...formDokter,poli_id:e.target.value})}
                 >
+                  <option value="">-- Pilih Poli --</option>
                   {poliList.map(p => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
+                    <option key={p.id} value={p.id}>{p.nama_poli}</option>
                   ))}
                 </select>
               </div>
@@ -376,24 +378,56 @@ export default function KelolaDokterPage() {
 
                 <form onSubmit={submitJadwal}>
                   <h6>Tambah Jadwal</h6>
-                  <div className="row">
-                    <div className="col">
-                      <select className="form-select"
-                        onChange={(e)=>setFormJadwal({...formJadwal,hari:e.target.value})}>
-                        {['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
-                          .map(h => <option key={h}>{h}</option>)}
+                  <div className="row mb-3">
+                    <div className="col-md-3">
+                      <label className="form-label">Poli</label>
+                      <select className="form-select" required
+                        value={formJadwal.poli_id}
+                        onChange={(e)=>setFormJadwal({...formJadwal,poli_id:e.target.value})}
+                      >
+                        <option value="">-- Pilih Poli --</option>
+                        {poliList.map(p => (
+                          <option key={p.id} value={p.id}>{p.nama_poli}</option>
+                        ))}
                       </select>
                     </div>
-                    <div className="col">
-                      <input type="time" className="form-control"
-                        onChange={(e)=>setFormJadwal({...formJadwal,jam_mulai:e.target.value})}/>
+                    <div className="col-md-3">
+                      <label className="form-label">Hari</label>
+                      <select className="form-select"
+                        value={formJadwal.hari}
+                        onChange={(e)=>setFormJadwal({...formJadwal,hari:e.target.value})}
+                      >
+                        {['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu']
+                          .map(h => <option key={h} value={h}>{h}</option>)}
+                      </select>
                     </div>
-                    <div className="col">
-                      <input type="time" className="form-control"
-                        onChange={(e)=>setFormJadwal({...formJadwal,jam_selesai:e.target.value})}/>
+                    <div className="col-md-3">
+                      <label className="form-label">Jam Mulai</label>
+                      <input type="time" className="form-control" required
+                        value={formJadwal.jam_mulai}
+                        onChange={(e)=>setFormJadwal({...formJadwal,jam_mulai:e.target.value})}
+                      />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label">Jam Selesai</label>
+                      <input type="time" className="form-control" required
+                        value={formJadwal.jam_selesai}
+                        onChange={(e)=>setFormJadwal({...formJadwal,jam_selesai:e.target.value})}
+                      />
                     </div>
                   </div>
-                  <button className="btn btn-success mt-2">Tambah</button>
+                  
+                  <div className="mb-3">
+                    <label className="form-label">Status</label>
+                    <select className="form-select"
+                      value={formJadwal.status}
+                      onChange={(e)=>setFormJadwal({...formJadwal,status:e.target.value})}
+                    >
+                      <option value="nonaktif">Nonaktif</option>
+                    </select>
+                  </div>
+                  
+                  <button type="submit" className="btn btn-success">Tambah Jadwal</button>
                 </form>
               </div>
               <div className="modal-footer">

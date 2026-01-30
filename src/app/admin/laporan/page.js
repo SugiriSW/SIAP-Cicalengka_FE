@@ -86,37 +86,99 @@ export default function LaporanPage() {
 
   // ================= SUBMIT =================
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    const token = localStorage.getItem('token')
+  e.preventDefault()
+  const token = localStorage.getItem('token')
 
-    const fd = new FormData()
-    fd.append('kegiatan_id', formData.kegiatan_id)
-    fd.append('judul_laporan', formData.judul_laporan)
-    fd.append('detail_kegiatan', formData.detail_kegiatan)
-    if (formData.img) fd.append('img', formData.img)
+  // Validasi
+  if (!formData.kegiatan_id) {
+    alert('Pilih kegiatan terlebih dahulu!')
+    return
+  }
 
-    const url = isEdit
-      ? `http://localhost:5001/api/admin/laporan/${editId}`
-      : 'http://localhost:5001/api/admin/laporan'
+  if (!formData.judul_laporan.trim()) {
+    alert('Judul laporan wajib diisi!')
+    return
+  }
 
-    const method = isEdit ? 'PUT' : 'POST'
+  if (!formData.detail_kegiatan.trim()) {
+    alert('Detail kegiatan wajib diisi!')
+    return
+  }
 
+  // Validasi panjang (sesuai database)
+  if (formData.judul_laporan.length > 60) {
+    alert('Judul laporan maksimal 60 karakter!')
+    return
+  }
+
+  if (formData.detail_kegiatan.length > 60) {
+    alert('Detail kegiatan maksimal 60 karakter!')
+    return
+  }
+
+  // Debug logging
+  console.log('Form Data:', formData)
+  console.log('Selected Kegiatan:', selectedKegiatan)
+
+  const fd = new FormData()
+  fd.append('kegiatan_id', formData.kegiatan_id.trim())
+  fd.append('judul_laporan', formData.judul_laporan.trim())
+  fd.append('detail_kegiatan', formData.detail_kegiatan.trim())
+  
+  if (formData.img) {
+    fd.append('img', formData.img)
+  }
+
+  // Debug FormData content
+  console.log('FormData entries:')
+  for (let [key, value] of fd.entries()) {
+    console.log(`${key}:`, value)
+  }
+
+  const url = isEdit
+    ? `http://localhost:5001/api/admin/laporan/${editId}`
+    : 'http://localhost:5001/api/admin/laporan'
+
+  const method = isEdit ? 'PUT' : 'POST'
+
+  try {
+    console.log('Sending request to:', url)
+    
     const res = await fetch(url, {
       method,
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { 
+        Authorization: `Bearer ${token}`
+        // JANGAN tambah 'Content-Type' untuk FormData, browser akan set otomatis dengan boundary
+      },
       body: fd
     })
 
-    if (!res.ok) {
-      alert('Gagal menyimpan laporan')
-      return
+    const responseText = await res.text()
+    console.log('Response status:', res.status)
+    console.log('Response text:', responseText)
+
+    let responseData
+    try {
+      responseData = JSON.parse(responseText)
+    } catch (parseError) {
+      console.error('Failed to parse response as JSON:', responseText)
+      throw new Error('Response bukan JSON valid')
     }
 
+    if (!res.ok) {
+      console.error('Error response:', responseData)
+      throw new Error(responseData.message || `Error ${res.status}: Gagal menyimpan laporan`)
+    }
+
+    alert(responseData.message || 'Laporan berhasil disimpan')
+    
+    // Reset state
     setShowModal(false)
     setIsEdit(false)
     setEditId(null)
     setSelectedKegiatan(null)
-
+    setPreviewImg(null)
+    
     setFormData({
       kegiatan_id: '',
       judul_laporan: '',
@@ -124,8 +186,14 @@ export default function LaporanPage() {
       img: null
     })
 
+    // Refresh data
     fetchData()
+
+  } catch (error) {
+    console.error('Submit error:', error)
+    alert(`Error: ${error.message}`)
   }
+}
 
   // ================= DELETE =================
   const handleDelete = async (id) => {
