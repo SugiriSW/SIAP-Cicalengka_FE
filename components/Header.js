@@ -142,7 +142,26 @@ export default function Header() {
                     <i className="fas fa-map-marked-alt me-1"></i>Pelayanan Luar Gedung
                   </Link>
                 </li>
-                
+                {/* MENU GALERI */}
+                <li className="nav-item">
+                  <Link
+                    className={`nav-link ${pathname === '/blog' ? 'active' : ''}`}
+                    href="/blog"
+                  >
+                    <i className="fas fa-images me-1"></i>
+                    Blog
+                  </Link>
+                </li>
+                {/* MENU TARIF */}
+                <li className="nav-item">
+                  <Link
+                    className={`nav-link ${pathname === '/tarif' ? 'active' : ''}`}
+                    href="/tarif"
+                  >
+                    <i className="fas fa-money-bill-wave me-1"></i>
+                    Tarif 
+                  </Link>
+                </li>
                 {isLoggedIn && user ? (
                   <li className="nav-item position-relative ms-3">
                     <button

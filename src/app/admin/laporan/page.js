@@ -111,8 +111,8 @@ export default function LaporanPage() {
     return
   }
 
-  if (formData.detail_kegiatan.length > 60) {
-    alert('Detail kegiatan maksimal 60 karakter!')
+  if (formData.detail_kegiatan.length > 255) {
+    alert('Detail kegiatan maksimal 255 karakter!')
     return
   }
 
@@ -208,139 +208,133 @@ export default function LaporanPage() {
     fetchData()
   }
 
-  // ================= PDF =================
-// ================= PDF =================
-const handlePDF = (item) => {
+ const handlePDF = (item) => {
   const doc = new jsPDF()
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
 
+  let y = 15
+
   // ================= HEADER =================
-  doc.setFontSize(14)
   doc.setFont("helvetica", "bold")
-  doc.text('PEMERINTAH KABUPATEN BANDUNG', pageWidth / 2, 15, { align: 'center' })
-  doc.text('DINAS KESEHATAN', pageWidth / 2, 23, { align: 'center' })
-  doc.setFontSize(16)
-  doc.text('PUSKESMAS CICALENGKA DTP', pageWidth / 2, 31, { align: 'center' })
+  doc.setFontSize(12)
+  doc.text('PEMERINTAH KABUPATEN BANDUNG', pageWidth / 2, y, { align: 'center' })
+  y += 6
+  doc.text('DINAS KESEHATAN', pageWidth / 2, y, { align: 'center' })
+  y += 6
+  doc.text('PUSKESMAS CICALENGKA DTP', pageWidth / 2, y, { align: 'center' })
 
-  doc.setFontSize(10)
   doc.setFont("helvetica", "normal")
+  doc.setFontSize(10)
+  y += 6
   doc.text(
-    'Jln. Raya Cicalengka No.321 Telp. (022) 7949217 Kode Pos 40395',
+    'Jln. Raya Cicalengka No.321 Telp. (022) 7949217',
     pageWidth / 2,
-    39,
+    y,
     { align: 'center' }
   )
+  y += 5
   doc.text(
-    'E-mail : puskicalengka_bandungkab@yahoo.co.id',
+    'Desa Cicalengka Kulon Kecamatan Cicalengka Kode Pos 40395',
     pageWidth / 2,
-    45,
+    y,
+    { align: 'center' }
+  )
+  y += 5
+  doc.text(
+    'E-mail : puskcicalengka_bandungkab@yahoo.co.id',
+    pageWidth / 2,
+    y,
     { align: 'center' }
   )
 
-  doc.setLineWidth(0.5)
-  doc.line(10, 50, pageWidth - 10, 50)
-  doc.line(10, 51, pageWidth - 10, 51)
+  y += 4
+  doc.line(15, y, pageWidth - 15, y)
+  y += 12
 
   // ================= JUDUL =================
-  doc.setFontSize(14)
   doc.setFont("helvetica", "bold")
-  doc.text('LAPORAN KEGIATAN PUSKESMAS', pageWidth / 2, 65, { align: 'center' })
+  doc.setFontSize(14)
+  doc.text('LAPORAN PELAKSANAAN TUGAS (LPT)', pageWidth / 2, y, {
+    align: 'center'
+  })
 
-  let yPosition = 80
+  y += 15
   doc.setFontSize(11)
 
   const row = (label, value) => {
-    doc.setFont("helvetica", "bold")
-    doc.text(label, 15, yPosition)
     doc.setFont("helvetica", "normal")
-    doc.text(`: ${value}`, 50, yPosition)
-    yPosition += 8
+    doc.text(label, 20, y)
+    doc.text(':', 70, y)
+    doc.text(value || '', 75, y)
+    y += 8
   }
 
-  row('Judul Laporan', item.judul_laporan)
-
+  // ================= ISI =================
+  row('Nama Kegiatan', item.kegiatan?.judul)
+  row('Nama', item.nama)
+  row('NIP / NRP', item.nip || '')
+  row('Pangkat / Golongan', '')
+  row('Jabatan', item.jabatan)
   row(
-    'Tanggal Laporan',
-    new Date(item.tanggal_laporan).toLocaleDateString('id-ID', {
+    'Hari / Tanggal',
+    new Date(item.kegiatan?.tanggal).toLocaleDateString('id-ID', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
       day: 'numeric'
     })
   )
-
-  row('Kegiatan', item.kegiatan.judul)
   row(
-    'Tanggal Kegiatan',
-    new Date(item.kegiatan.tanggal).toLocaleDateString('id-ID')
+    'Waktu',
+    `${item.kegiatan?.jam_mulai} - ${item.kegiatan?.jam_selesai}`
   )
-  row('Waktu Kegiatan', `${item.kegiatan.jam_mulai} - ${item.kegiatan.jam_selesai}`)
-  row('Lokasi Kegiatan', item.kegiatan.lokasi)
+  row('Tempat Kegiatan', item.kegiatan?.lokasi)
 
-  yPosition += 6
+  y += 4
+  doc.text('Hasil Kegiatan', 20, y)
+  doc.text(':', 70, y)
+  y += 6
 
-  // ================= DETAIL =================
-  doc.setFont("helvetica", "bold")
-  doc.text('DETAIL KEGIATAN', pageWidth / 2, yPosition, { align: 'center' })
-  yPosition += 4
+  const hasil = doc.splitTextToSize(
+    item.detail_kegiatan || '',
+    pageWidth - 40
+  )
+  doc.text(hasil, 20, y)
 
-  doc.setLineWidth(0.3)
-  doc.line(pageWidth / 2 - 40, yPosition, pageWidth / 2 + 40, yPosition)
-  yPosition += 10
-
-  // ================= FOTO (DARI BLOB BASE64) =================
-  if (item.img_base64) {
-    const imgWidth = 110
-    const imgHeight = 70
-    const x = (pageWidth - imgWidth) / 2
-
-    if (yPosition + imgHeight > pageHeight - 60) {
-      doc.addPage()
-      yPosition = 20
-    }
-
-    doc.addImage(
-      `data:image/jpeg;base64,${item.img_base64}`,
-      'JPEG',
-      x,
-      yPosition,
-      imgWidth,
-      imgHeight
-    )
-
-    yPosition += imgHeight + 10
-  }
-
-  // ================= ISI DETAIL =================
-  doc.setFont("helvetica", "normal")
-  const splitDetail = doc.splitTextToSize(item.detail_kegiatan, pageWidth - 30)
-  doc.text(splitDetail, 15, yPosition)
+  y += hasil.length * 6 + 20
 
   // ================= TTD =================
-  const signatureY = pageHeight - 50
-  doc.line(pageWidth - 60, signatureY + 20, pageWidth - 15, signatureY + 20)
+  doc.text(
+    `Cicalengka, ${new Date().toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })}`,
+    pageWidth - 80,
+    y
+  )
 
-  doc.text('Mengetahui,', pageWidth - 37, signatureY, { align: 'center' })
-  doc.text('Drg. Wulandari M.H', pageWidth - 37, signatureY + 25, { align: 'center' })
-  doc.text('Kepala Puskesmas Cicalengka DTP', pageWidth - 37, signatureY + 30, { align: 'center' })
+  y += 25
 
-  // ================= PAGE NUMBER =================
-  const totalPages = doc.internal.getNumberOfPages()
-  for (let i = 1; i <= totalPages; i++) {
-    doc.setPage(i)
-    doc.setFontSize(10)
-    doc.text(
-      `Halaman ${i} dari ${totalPages}`,
-      pageWidth - 20,
-      pageHeight - 10,
-      { align: 'right' }
-    )
-  }
+  doc.text('Pelapor', pageWidth - 60, y)
+  y += 30
 
-  doc.save(`Laporan-${item.judul_laporan}.pdf`)
+  doc.text('XXX', pageWidth - 60, y, { align: 'center' })
+  y += 6
+  doc.text('NIP XXX', pageWidth - 60, y, { align: 'center' })
+
+  // ================= FOOTER =================
+  doc.setFontSize(10)
+  doc.text(
+    `Halaman 1`,
+    pageWidth - 20,
+    pageHeight - 10,
+    { align: 'right' }
+  )
+
+  doc.save(`LPT-${item.nama}.pdf`)
 }
-
 
   if (loading) {
     return (
